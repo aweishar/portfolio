@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html class="academic-page" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9fafb">
+    <title>Arduino: Sonar</title>
+    <link rel="stylesheet" href="../../assets/academic.css">
+    <script src="../../assets/academic.js"></script>
+    <style>
+        .analysis-intro { max-width: 720px; margin: 0 auto 32px; color: var(--muted); text-align: center; }
+        .analysis-eyebrow { margin: 0 0 8px; color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .analysis-heading { text-align: center; }
+        .analysis-subheading { margin: 0 0 24px; color: var(--accent); text-align: center; font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+        .fault-section { margin: 28px 0; padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+        .fault-section h2 { margin: 0 0 8px; font-size: clamp(21px, 3vw, 28px); }
+        .fault-summary { margin: 0 0 22px; color: var(--muted); }
+        .fault-result { margin: 0 0 24px; padding: 14px 18px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--inset); }
+        .fault-result strong { color: var(--ink); }
+        .diagnostic-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: diagnostic; }
+        .diagnostic-steps li { position: relative; min-height: 100px; padding: 18px 18px 18px 54px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--muted); counter-increment: diagnostic; }
+        .diagnostic-steps li::before { position: absolute; top: 16px; left: 16px; display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: var(--inset); color: var(--accent); content: counter(diagnostic, decimal-leading-zero); font-size: 11px; font-weight: 700; }
+        .diagnostic-steps strong { display: block; margin-bottom: 4px; color: var(--ink); }
+        .takeaway { margin-top: 32px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+        .takeaway h2 { margin: 0 0 8px; font-size: 20px; }
+        .takeaway p { margin: 0; color: var(--muted); }
+        @media (max-width: 640px) { .fault-section { padding: 20px; } }
+    </style>
+</head>
+<body>
+    <header class="academic-header">
+        <div class="academic-header-inner">
+            <a class="academic-brand" href="../../index.html">Andrew<span>.dev</span></a>
+            <nav class="academic-tabs" aria-label="Project navigation">
+                <a href="../../index.html#in-school-projects">← Back to portfolio</a>
+                <a href="Sonar.html">Video</a>
+                <a href="picture.html">Picture</a>
+                <a href="source.html">Code</a>
+                <a href="wiring.html">Wiring Diagram</a>
+                <a href="error-analysis.html" aria-current="page">Error Analysis</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <h1 class="analysis-heading">Arduino: Sonar</h1>
+        <h2 class="analysis-subheading">Error Analysis</h2>
+        <p class="analysis-intro">Two symptoms led to two separate faults. Isolating one connection or component at a time helped narrow down each cause.</p>
+
+        <section class="fault-section" aria-labelledby="power-title">
+            <p class="analysis-eyebrow">Investigation 01 · Power</p>
+            <h2 id="power-title">Arduino lost power when connected</h2>
+            <p class="fault-summary">The board powered up until the 5 V connection was restored, pointing the investigation toward a powered component or a short in its wiring.</p>
+            <p class="fault-result"><strong>Root cause:</strong> The ultrasonic sensor’s 5 V and ground wires were connected to the wrong breadboard terminals, reversing the supply and ground.</p>
+            <ol class="diagnostic-steps">
+                <li><strong>Isolated the supply</strong>Unplugged the Arduino’s ground and 5 V terminals from the breadboard.</li>
+                <li><strong>Compared the connections</strong>Ground appeared okay, but reconnecting 5 V caused the Arduino to lose power.</li>
+                <li><strong>Checked the likely load</strong>Suspected the servo first because it draws the most power; double-checking confirmed it was wired correctly.</li>
+                <li><strong>Traced the sensor supply</strong>Since the sensor’s 5 V and ground were its only power connections, narrowed the fault to one of those two wires.</li>
+                <li><strong>Corrected the terminals</strong>Found that the sensor’s 5 V and ground were flipped on the breadboard. Correcting them fixed the power issue.</li>
+            </ol>
+        </section>
+
+        <section class="fault-section" aria-labelledby="servo-title">
+            <p class="analysis-eyebrow">Investigation 02 · Motion</p>
+            <h2 id="servo-title">Servo jerked during operation</h2>
+            <p class="fault-summary">The initial suspects were excessive load on the servo and an electrical or signal problem.</p>
+            <p class="fault-result"><strong>Root cause:</strong> After the load, power, and signal setup were checked with multiple test runs and test code, the servo motor itself was found to be broken.</p>
+            <ol class="diagnostic-steps">
+                <li><strong>Removed the mechanical load</strong>Took the sensor off the servo to test whether its weight was causing the jerking. The symptom remained.</li>
+                <li><strong>Tried another power approach</strong>Attempted an external power source, but the servo behaved the same way.</li>
+                <li><strong>Checked the signal pin</strong>Verified that the servo was connected to a pin expected to support hardware PWM signals.</li>
+                <li><strong>Ran repeatable tests</strong>Used multiple test runs and test code; the persistent jerking confirmed the servo motor was faulty.</li>
+            </ol>
+        </section>
+
+        <aside class="takeaway" aria-labelledby="takeaway-title">
+            <h2 id="takeaway-title">What the debugging showed</h2>
+            <p>The power loss came from reversed sensor supply connections; the servo’s jerking had a different cause: a broken motor. Testing the wiring and servo separately made it possible to identify both faults instead of treating them as one issue.</p>
+        </aside>
+    </main>
+</body>
+</html>
